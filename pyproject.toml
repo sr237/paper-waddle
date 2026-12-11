@@ -1,0 +1,26 @@
+[project]
+name = "paper-implementations"
+version = "0.1.0"
+description = "PyTorch implementations of popular ML papers"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "einops>=0.8.1",
+    "gymnasium[classic-control]>=1.2.3",
+    "ipykernel>=6.29.5",
+    "kagglehub>=0.3.12",
+    "matplotlib>=3.10.3",
+    "moviepy>=2.2.1",
+    "numpy>=2.3.0",
+    "opencv-contrib-python>=4.11.0.86",
+    "pandas>=2.3.0",
+    "pycocotools>=2.0.10",
+    "pygame>=2.6.1",
+    "pyttsx3>=2.99",
+    "scikit-image>=0.25.2",
+    "sympy>=1.14.0",
+    "torch>=2.7.1",
+    "torchmetrics>=1.8.1",
+    "torchvision>=0.22.1",
+    "tqdm>=4.67.1",
+]
