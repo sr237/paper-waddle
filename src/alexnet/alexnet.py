@@ -3,7 +3,6 @@ from torch import nn
 
 from src.utils import train_model_cifar10
 
-
 class AlexNet(nn.Module):
     def __init__(self, classes: int, in_channels: int = 3):
         super().__init__()
