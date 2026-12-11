@@ -16,12 +16,10 @@ class AlexNet(nn.Module):
             padding=1,
         )
         self.pool1 = nn.MaxPool2d(kernel_size=3, stride=2)
-
         self.conv2 = nn.Conv2d(
             in_channels=96, out_channels=256, kernel_size=5, padding=2
         )
         self.pool2 = nn.MaxPool2d(kernel_size=3, stride=2)
-
         self.conv3 = nn.Conv2d(
             in_channels=256, out_channels=384, kernel_size=3, padding=1
         )
@@ -33,11 +31,9 @@ class AlexNet(nn.Module):
         )
 
         self.pool3 = nn.MaxPool2d(kernel_size=3, stride=2)
-
         self.fc1 = nn.Linear(in_features=256 * 5 * 5, out_features=4096)
         self.fc2 = nn.Linear(in_features=4096, out_features=4096)
         self.fc3 = nn.Linear(in_features=4096, out_features=classes)
-
         self.relu = nn.ReLU(inplace=True)
         self.lrn = nn.LocalResponseNorm(size=5)
         self.dropout = nn.Dropout(0.5)
