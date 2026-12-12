@@ -1,109 +1,80 @@
+'''Property	5×5 filter	Two 3×3 filters
+Parameters (per input/output channel pair, simplified)	25	18
+Non-linearity	1	2
+Receptive field	5×5	5×5
+
+Two 3×3 layers:
+1. Use fewer parameters.
+2. Introduce more non-linearity through additional activation functions.
+3. Learn more complex representations.
+This is a key design principle behind VGGNet.'''
+
+
 import torch
-from torch import nn
-
-from src.utils import train_model_cifar10
-
-VGG_TYPES = {
-    "VGG11": [64, "M", 128, "M", 256, 256, "M", 512, 512, "M", 512, 512, "M"],
-    "VGG13": [64, 64, "M", 128, 128, "M", 256, 256, "M", 512, 512, "M", 512, 512, "M"],
-    "VGG16": [
-        64,
-        64,
-        "M",
-        128,
-        128,
-        "M",
-        256,
-        256,
-        256,
-        "M",
-        512,
-        512,
-        512,
-        "M",
-        512,
-        512,
-        512,
-        "M",
-    ],
-    "VGG19": [
-        64,
-        64,
-        "M",
-        128,
-        128,
-        "M",
-        256,
-        256,
-        256,
-        256,
-        "M",
-        512,
-        512,
-        512,
-        512,
-        "M",
-        512,
-        512,
-        512,
-        512,
-        "M",
-    ],
-}
-
+import torch.nn as nn
 
 class VGGNet(nn.Module):
-    def __init__(self, arch: list[int | str], classes: int, in_channels: int = 3):
+
+    def __init__(self, classes=10):
         super().__init__()
 
-        self.in_channels = in_channels
-
-        self.conv_layers = self._create_conv_layers(arch)
-        self.fc1 = nn.Linear(in_features=512 * 7 * 7, out_features=4096)
-        self.fc2 = nn.Linear(in_features=4096, out_features=4096)
-        self.fc3 = nn.Linear(in_features=4096, out_features=classes)
-
-        self.dropout = nn.Dropout(0.5)
-        self.relu = nn.ReLU(inplace=True)
-
-    def _create_conv_layers(self, arch: list[int | str]):
-        in_channels = self.in_channels
+        # VGG19 architecture
+        architecture = [
+            64, 64, "M",
+            128, 128, "M",
+            256, 256, 256, 256, "M",
+            512, 512, 512, 512, "M",
+            512, 512, 512, 512, "M"
+        ]
 
         layers = []
+        in_channels = 3
 
-        for x in arch:
-            if isinstance(x, int):
-                out_channels = x
+        # Build convolutional layers
+        for x in architecture:
 
+            if x == "M":
+                layers.append(nn.MaxPool2d(2, 2))
+
+            else:
                 layers.append(
-                    nn.Conv2d(
-                        in_channels=in_channels,
-                        out_channels=out_channels,
-                        kernel_size=3,
-                        stride=1,
-                        padding=1,
-                    )
+                    nn.Conv2d(in_channels, x, 3, 1, 1) #in_channels, out_channels, kernel_size, stride, padding
                 )
                 layers.append(nn.ReLU())
 
-                in_channels = out_channels
-            elif isinstance(x, str) and x == "M":
-                layers.append(nn.MaxPool2d(kernel_size=2, stride=2))
-            else:
-                raise Exception("invalid arch type")
+                in_channels = x
 
-        return nn.Sequential(*layers)
+        self.conv = nn.Sequential(*layers)
+
+        # Fully connected layers
+        self.fc = nn.Sequential(
+            nn.Linear(512 * 7 * 7, 4096),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+
+            nn.Linear(4096, 4096),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+
+            nn.Linear(4096, classes)
+        )
 
     def forward(self, x):
-        x = self.conv_layers(x)
-        x = torch.flatten(x, -1)
-        x = self.relu(self.dropout(self.fc1(x)))
-        x = self.relu(self.dropout(self.fc2(x)))
-        x = self.fc3(x)
+
+        x = self.conv(x)
+
+        x = torch.flatten(x, 1)
+
+        x = self.fc(x)
 
         return x
 
 
-train_model_cifar10(
-    lambda: VGGNet(arch=VGG_TYPES["VGG19"], classes=10, in_channels=3), 5
-)
+model = VGGNet(classes=10)
+
+# Test with a 224x224 RGB image
+x = torch.randn(1, 3, 224, 224)
+
+output = model(x)
+
+print(output.shape)
