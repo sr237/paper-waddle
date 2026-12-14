@@ -4,7 +4,7 @@ from torch import nn
 from src.utils import train_model_cifar10
 
 
-class NiN(nn.Module):
+class NiN(nn.Module): #inherited module here
     def __init__(self, classes: int, in_channels: int = 3):
         super().__init__()
 
