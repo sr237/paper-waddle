@@ -52,7 +52,6 @@ class DenseLayer(nn.Module):
 class DenseBlock(nn.Module):
     def __init__(self, num_layers: int, in_channels: int, growth_rate: int):
         super().__init__()
-
         self.layers = self._make_layers(num_layers, in_channels, growth_rate)
 
     def _make_layers(self, num_layers, in_channels, growth_rate) -> nn.Sequential:
